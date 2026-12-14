@@ -2,13 +2,27 @@ services:
   aipm-intelligence:
     build: .
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     env_file:
       - .env
     environment:
       DATABASE_PATH: /app/data/aipm.db
     volumes:
       - aipm-data:/app/data
+    restart: unless-stopped
+
+  # Cloudflare Tunnel: outbound-only. Needs no inbound port at all
+  # (no 22, no 80, no 443) and no public IP.
+  # Create the tunnel in Zero Trust -> Networks -> Tunnels, put its token in
+  # .env as CF_TUNNEL_TOKEN, and add a public hostname there:
+  #   aipm.codit.top  ->  http://aipm-intelligence:3000
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN}
+    depends_on:
+      - aipm-intelligence
     restart: unless-stopped
 
 volumes:
