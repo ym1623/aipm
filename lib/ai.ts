@@ -61,7 +61,7 @@ export async function analyzeProject(project: GitHubProject): Promise<AIResult> 
   }
   if (!process.env.AI_API_KEY) throw new AIUnavailableError("missing_key","AI 分析服务未配置，当前展示最近一次分析结果。",false);
   const url=`${(process.env.AI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/,"")}/chat/completions`;
-  const request={method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${process.env.AI_API_KEY}`},body:JSON.stringify({model,temperature:0.2,max_tokens:settings.maxOutputTokens,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:source}]})};
+  const request={method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${process.env.AI_API_KEY}`,"x-opencode-session":process.env.AI_SESSION_ID||"aipm-pipeline"},body:JSON.stringify({model,temperature:0.2,max_tokens:settings.maxOutputTokens,response_format:{type:"json_object"},messages:[{role:"system",content:systemPrompt},{role:"user",content:source}]})};
   let response:Response|undefined;let lastFailure:AIUnavailableError|undefined;
   for(let attempt=0;attempt<2;attempt++){
     try{
